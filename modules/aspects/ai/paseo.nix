@@ -5,33 +5,49 @@
 
   den.aspects.ai.provides.paseo = {
     nixos =
-      { config, host, ... }:
+      {
+        config,
+        host,
+        lib,
+        ...
+      }:
       {
         imports = [ inputs.paseo.nixosModules.default ];
 
-        services.paseo = {
-          enable = true;
-          user = host.userName;
-          group = config.users.users.${host.userName}.group;
-          # Upstream keeps 127.0.0.1:6767, the firewall closed and user-profile PATH.
-          # Do not use settings: its preStart overwrites mutable pairing/password config.
-          environment = {
-            # relay.enable alone only omits --no-relay; new homes opt out by default.
-            PASEO_RELAY_ENABLED = "true";
-            PASEO_WEB_UI_ENABLED = "true";
-            # Blorf coordinator bridge (temporary, until Paseo is retired).
-            PASEO_BLORF_BRIDGE_DIR = "/home/weeb/projects/business/.local/paseo-blorf-bridge";
-            NODE_OPTIONS = "--import=/home/weeb/projects/business/shared/tools/paseo-blorf-loader.mjs";
-          };
-        };
+        config = lib.mkMerge [
+          {
+            services.paseo = {
+              enable = true;
+              user = host.userName;
+              group = config.users.users.${host.userName}.group;
+              listenAddress = host.paseo.listenAddress;
+              port = host.paseo.port;
+              openFirewall = host.paseo.openFirewall;
+              hostnames = host.paseo.hostnames;
+              relay.enable = host.paseo.relayEnable;
+              # Do not use settings: its preStart overwrites mutable pairing/password config.
+              environment = {
+                # relay.enable alone only omits --no-relay; new homes opt out by default.
+                PASEO_RELAY_ENABLED = if host.paseo.relayEnable then "true" else "false";
+                PASEO_WEB_UI_ENABLED = if host.paseo.webUiEnable then "true" else "false";
+              }
+              // lib.optionalAttrs host.paseo.blorfBridge.enable {
+                # Blorf coordinator bridge (temporary, until Paseo is retired).
+                PASEO_BLORF_BRIDGE_DIR = host.paseo.blorfBridge.dir;
+                NODE_OPTIONS = "--import=${host.paseo.blorfBridge.loader}";
+              };
+            };
+          }
+          (lib.optionalAttrs host.persistence.enable {
+            # Includes config, pairing identity, agent/session state, logs and worktrees.
+            # Upstream creates this directory privately; follow normal persistence conventions.
+            environment.persistence.${host.persistence.path}.users.${host.userName}.directories = [ ".paseo" ];
 
-        # Includes config, pairing identity, agent/session state, logs and worktrees.
-        # Upstream creates this directory privately; follow normal persistence conventions.
-        environment.persistence."/persistent".users.${host.userName}.directories = [ ".paseo" ];
-
-        # Also order live switches after the persistent directory is mounted.
-        systemd.services.paseo.unitConfig.RequiresMountsFor = [
-          config.services.paseo.dataDir
+            # Also order live switches after the persistent directory is mounted.
+            systemd.services.paseo.unitConfig.RequiresMountsFor = [
+              config.services.paseo.dataDir
+            ];
+          })
         ];
       };
 

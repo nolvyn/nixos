@@ -3,8 +3,8 @@
   den.aspects.fish = {
     nixos =
       { host, ... }:
-      {
-        environment.persistence."/persistent".users.${host.userName}.directories = [
+      lib.optionalAttrs host.persistence.enable {
+        environment.persistence.${host.persistence.path}.users.${host.userName}.directories = [
           ".local/share/fish"
         ];
       };

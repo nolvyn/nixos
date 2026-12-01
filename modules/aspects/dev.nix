@@ -15,102 +15,106 @@
           blorf-browser = 943;
         };
       in
-      {
-        # Separate system accounts keep Blorf's stored sign-ins out of the user's reach.
-        users.users =
-          lib.mapAttrs (name: id: {
-            uid = id;
-            group = name;
-            isSystemUser = true;
-            home = "/var/lib/${name}";
-            createHome = false;
-            hashedPassword = "!";
-          }) blorfRoles
-          // {
-            ${host.userName} = {
-              extraGroups = [ "kvm" ]; # Needed for Android emulator hardware acceleration
-              linger = true;
+      lib.mkMerge [
+        {
+          # Separate system accounts keep Blorf's stored sign-ins out of the user's reach.
+          users.users =
+            lib.mapAttrs (name: id: {
+              uid = id;
+              group = name;
+              isSystemUser = true;
+              home = "/var/lib/${name}";
+              createHome = false;
+              hashedPassword = "!";
+            }) blorfRoles
+            // {
+              ${host.userName} = {
+                extraGroups = [ "kvm" ]; # Needed for Android emulator hardware acceleration
+                linger = true;
+              };
             };
-          };
 
-        users.groups = lib.mapAttrs (_: id: { gid = id; }) blorfRoles;
+          users.groups = lib.mapAttrs (_: id: { gid = id; }) blorfRoles;
 
-        environment.persistence."/persistent".directories =
-          (lib.mapAttrsToList (name: _: {
-            directory = "/var/lib/${name}";
-            user = name;
-            group = name;
-            mode = "0700";
-          }) blorfRoles)
-          ++ [
+          systemd.tmpfiles.rules = [
+            "d /var/lib/blorf-credential/vault 0700 blorf-credential blorf-credential -"
+            "d /run/blorf-credential 0755 root root -"
+            "d /run/blorf-credential/authority 2710 blorf-credential blorf-authority -"
+            "d /run/blorf-credential/browser 2710 blorf-credential blorf-browser -"
+          ];
+
+          systemd.user.services.blorf-personal-start =
+            let
+              units = "/home/${host.userName}/projects/business/.local/blorf-personal/config/systemd/user";
+            in
             {
-              directory = "/var/lib/blorf-credential-keys";
-              user = "blorf-credential";
-              group = "blorf-credential";
-              mode = "0700";
-            }
+              description = "Start the personal blorf install";
+              wantedBy = [ "default.target" ];
+              unitConfig.ConditionPathExists = "${units}/blorf-server.service";
+              serviceConfig = {
+                Type = "oneshot";
+                RemainAfterExit = true;
+                ExecStart = "${pkgs.bash}/bin/bash -c '${pkgs.systemd}/bin/systemctl --user link --runtime ${units}/blorf-server.service ${units}/blorf-supervisor.service && ${pkgs.systemd}/bin/systemctl --user start blorf-server.service blorf-supervisor.service'";
+              };
+            };
+
+          environment.systemPackages = with pkgs; [
+            # C++
+            gcc
+
+            # Qt/QML
+            kdePackages.qtdeclarative
+            kdePackages.qtimageformats
+            kdePackages.qtmultimedia
+            kdePackages.qtsvg
+            quickshell
           ];
 
-        systemd.tmpfiles.rules = [
-          "d /var/lib/blorf-credential/vault 0700 blorf-credential blorf-credential -"
-          "d /run/blorf-credential 0755 root root -"
-          "d /run/blorf-credential/authority 2710 blorf-credential blorf-authority -"
-          "d /run/blorf-credential/browser 2710 blorf-credential blorf-browser -"
-        ];
+          programs.nix-ld = {
+            enable = true;
+            libraries = with pkgs; [
+              libxkbcommon
+              vulkan-loader
+              wayland
+            ];
+          };
+        }
+        (lib.optionalAttrs host.persistence.enable {
+          environment.persistence.${host.persistence.path} = {
+            directories =
+              (lib.mapAttrsToList (name: _: {
+                directory = "/var/lib/${name}";
+                user = name;
+                group = name;
+                mode = "0700";
+              }) blorfRoles)
+              ++ [
+                {
+                  directory = "/var/lib/blorf-credential-keys";
+                  user = "blorf-credential";
+                  group = "blorf-credential";
+                  mode = "0700";
+                }
+              ];
 
-        systemd.user.services.blorf-personal-start =
-          let
-            units = "/home/${host.userName}/projects/business/.local/blorf-personal/config/systemd/user";
-          in
-          {
-            description = "Start the personal blorf install";
-            wantedBy = [ "default.target" ];
-            unitConfig.ConditionPathExists = "${units}/blorf-server.service";
-            serviceConfig = {
-              Type = "oneshot";
-              RemainAfterExit = true;
-              ExecStart = "${pkgs.bash}/bin/bash -c '${pkgs.systemd}/bin/systemctl --user link --runtime ${units}/blorf-server.service ${units}/blorf-supervisor.service && ${pkgs.systemd}/bin/systemctl --user start blorf-server.service blorf-supervisor.service'";
+            users.${host.userName} = {
+              directories = [
+                ".android"
+                ".cache/qtshadercache-x86_64-little_endian-lp64"
+                ".config/.wrangler"
+                ".config/flutter"
+                ".dart-tool"
+                ".local/share/jupyter"
+                ".local/share/uv"
+                ".local/state/quickshell"
+              ];
+              files = [
+                ".flutter"
+              ];
             };
           };
-
-        environment.persistence."/persistent".users.${host.userName} = {
-          directories = [
-            ".android"
-            ".cache/qtshadercache-x86_64-little_endian-lp64"
-            ".config/.wrangler"
-            ".config/flutter"
-            ".dart-tool"
-            ".local/share/jupyter"
-            ".local/share/uv"
-            ".local/state/quickshell"
-          ];
-          files = [
-            ".flutter"
-          ];
-        };
-
-        environment.systemPackages = with pkgs; [
-          # C++
-          gcc
-
-          # Qt/QML
-          kdePackages.qtdeclarative
-          kdePackages.qtimageformats
-          kdePackages.qtmultimedia
-          kdePackages.qtsvg
-          quickshell
-        ];
-
-        programs.nix-ld = {
-          enable = true;
-          libraries = with pkgs; [
-            libxkbcommon
-            vulkan-loader
-            wayland
-          ];
-        };
-
-      };
+        })
+      ];
 
     darwin = {
       programs.mas.packages = {
@@ -168,6 +172,9 @@
 
             # Lua
             lua-language-server
+
+            # Rust build cache shared by all worktrees
+            sccache
 
             # Nix
             nixd

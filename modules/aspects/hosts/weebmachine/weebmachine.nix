@@ -1,6 +1,8 @@
 { den, ... }:
 {
   den.hosts.x86_64-linux.WeebMachine = {
+    persistence.enable = true;
+    paseo.blorfBridge.enable = true;
     users.weeb = { };
   };
 

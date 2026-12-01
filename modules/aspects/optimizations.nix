@@ -7,14 +7,14 @@
       zramSwap = {
         enable = true;
         algorithm = "zstd";
-        memoryMax = 8 * 1024 * 1024 * 1024;
+        memoryMax = host.optimizations.zramMemoryMaxBytes;
       };
 
       nix.settings = {
-        max-jobs = "auto";
-        cores = 0;
-        min-free = 100 * 1024 * 1024 * 1024; # 100 GiB
-        max-free = 200 * 1024 * 1024 * 1024; # 200 GiB
+        max-jobs = host.nix.maxJobs;
+        cores = host.nix.cores;
+        min-free = host.nix.minFreeGiB * 1024 * 1024 * 1024;
+        max-free = host.nix.maxFreeGiB * 1024 * 1024 * 1024;
       };
 
       nix.optimise = {

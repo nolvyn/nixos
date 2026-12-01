@@ -4,17 +4,14 @@
     nixos =
       {
         config,
+        host,
         lib,
         pkgs,
         ...
       }:
-      {
-        environment.persistence."/persistent".directories = [
-          "/var/lib/systemd/coredump"
-          "/var/lib/systemd/timers"
-        ];
-
-        systemd.coredump.settings.Coredump = {
+      lib.mkMerge [
+        {
+          systemd.coredump.settings.Coredump = {
           ExternalSizeMax = "1G";
           MaxUse = "1G";
           ProcessSizeMax = "1G";
@@ -110,6 +107,13 @@
             RestrictSUIDSGID = true;
           };
         };
-      };
+        }
+        (lib.optionalAttrs host.persistence.enable {
+          environment.persistence.${host.persistence.path}.directories = [
+            "/var/lib/systemd/coredump"
+            "/var/lib/systemd/timers"
+          ];
+        })
+      ];
   };
 }
