@@ -48,3 +48,21 @@ implementation or deployment automatically.
   requested; preserve the live Application Support socket.
 - Review optional browser App Data access without granting it merely to inspect
   protected profile directories.
+
+## Headless worker fleet follow-up
+
+- Capture `nixos-generate-config` / `nixos-facter` hardware discovery on
+  Mercury (`modules/aspects/hosts/mercury/hardware.nix`), add operator SSH
+  authorized keys, rekey `secrets/*.age` for `Mercury`, and validate boot,
+  clamshell lid-closed operation, and `charge_control_end_threshold` behavior.
+- Measure Mercury's build memory and thermal behavior under real
+  light/medium/heavy jobs before raising `nix.maxJobs`, `nix.cores`, or
+  `worker.*` concurrency limits.
+- Onboard further workers (and a `darwinServer` Mac) once hardware discovery
+  and storage choices are confirmed.
+- Qualify LUKS2 + TPM2 (`systemd-cryptenroll` PCR 7) unattended reboot recovery
+  on headless laptops if encrypted-at-rest root is selected.
+- Set up a dedicated always-on Nix binary cache (`extra-substituters` in
+  `cache.nix`) and benchmark whether `sccache` improves Rust incremental rebuilds
+  over local NVMe before enabling it.
+- Remove `ai.paseo` from worker hosts once native fleet execution replaces it.
