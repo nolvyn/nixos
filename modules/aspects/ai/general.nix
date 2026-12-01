@@ -11,23 +11,26 @@
     nixos =
       {
         host,
-        pkgs,
+        lib,
         ...
       }:
-      {
-        nixpkgs.overlays = [ inputs.llm-agents.overlays.shared-nixpkgs ];
+      lib.mkMerge [
+        {
+          nixpkgs.overlays = [ inputs.llm-agents.overlays.shared-nixpkgs ];
 
-        environment.persistence."/persistent".users.${host.userName} = {
-          directories = [ ".mcp-auth" ];
-        };
-
-        nix.settings = {
-          extra-substituters = [ "https://cache.numtide.com" ];
-          extra-trusted-public-keys = [
-            "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
-          ];
-        };
-      };
+          nix.settings = {
+            extra-substituters = [ "https://cache.numtide.com" ];
+            extra-trusted-public-keys = [
+              "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
+            ];
+          };
+        }
+        (lib.optionalAttrs host.persistence.enable {
+          environment.persistence.${host.persistence.path}.users.${host.userName} = {
+            directories = [ ".mcp-auth" ];
+          };
+        })
+      ];
 
     darwin = {
       determinateNix.customSettings = {

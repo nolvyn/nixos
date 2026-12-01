@@ -1,26 +1,14 @@
-{ inputs, ... }:
+{ den, inputs, ... }:
 {
-  den.aspects.ai.provides.claude = {
+  den.aspects.ai.provides.claudeCli = {
     nixos =
-      { host, pkgs, ... }:
-      {
-        environment.systemPackages = [ pkgs.llm-agents.claude-desktop ];
-
-        environment.persistence."/persistent".users.${host.userName} = {
-          directories = [
-            ".claude"
-            {
-              directory = ".config/Claude";
-              mode = "0700";
-            }
-          ];
+      { host, lib, ... }:
+      lib.optionalAttrs host.persistence.enable {
+        environment.persistence.${host.persistence.path}.users.${host.userName} = {
+          directories = [ ".claude" ];
           files = [ ".claude.json" ];
         };
       };
-
-    darwin = {
-      homebrew.casks = [ "claude" ];
-    };
 
     homeManager =
       { pkgs, ... }:
@@ -70,5 +58,39 @@
           };
         };
       };
+  };
+
+  den.aspects.ai.provides.claudeDesktop = {
+    nixos =
+      {
+        host,
+        lib,
+        pkgs,
+        ...
+      }:
+      lib.mkMerge [
+        {
+          environment.systemPackages = [ pkgs.llm-agents.claude-desktop ];
+        }
+        (lib.optionalAttrs host.persistence.enable {
+          environment.persistence.${host.persistence.path}.users.${host.userName}.directories = [
+            {
+              directory = ".config/Claude";
+              mode = "0700";
+            }
+          ];
+        })
+      ];
+
+    darwin = {
+      homebrew.casks = [ "claude" ];
+    };
+  };
+
+  den.aspects.ai.provides.claude = {
+    includes = with den.aspects.ai; [
+      claudeCli
+      claudeDesktop
+    ];
   };
 }

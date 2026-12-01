@@ -1,20 +1,25 @@
-{ inputs, ... }:
+{ den, inputs, ... }:
 {
-  den.aspects.ai.provides.grok = {
+  den.aspects.ai.provides.grokCli = {
     nixos =
-      { host, pkgs, ... }:
       {
-        environment.systemPackages = [
-          inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.grok
-          pkgs.llm-agents.grok-bot
-        ];
-
-        environment.persistence."/persistent".users.${host.userName}.directories = [
-          ".config/Grok Bot"
-          ".grok"
-          ".grokbot"
-        ];
-      };
+        host,
+        lib,
+        pkgs,
+        ...
+      }:
+      lib.mkMerge [
+        {
+          environment.systemPackages = [
+            inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.grok
+          ];
+        }
+        (lib.optionalAttrs host.persistence.enable {
+          environment.persistence.${host.persistence.path}.users.${host.userName}.directories = [
+            ".grok"
+          ];
+        })
+      ];
 
     darwin =
       { pkgs, ... }:
@@ -24,5 +29,35 @@
           inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.grok
         ];
       };
+  };
+
+  den.aspects.ai.provides.grokDesktop = {
+    nixos =
+      {
+        host,
+        lib,
+        pkgs,
+        ...
+      }:
+      lib.mkMerge [
+        {
+          environment.systemPackages = [
+            pkgs.llm-agents.grok-bot
+          ];
+        }
+        (lib.optionalAttrs host.persistence.enable {
+          environment.persistence.${host.persistence.path}.users.${host.userName}.directories = [
+            ".config/Grok Bot"
+            ".grokbot"
+          ];
+        })
+      ];
+  };
+
+  den.aspects.ai.provides.grok = {
+    includes = with den.aspects.ai; [
+      grokCli
+      grokDesktop
+    ];
   };
 }

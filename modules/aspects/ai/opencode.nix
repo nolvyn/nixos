@@ -5,9 +5,9 @@ in
 {
   den.aspects.ai.provides.opencode = {
     nixos =
-      { host, ... }:
-      {
-        environment.persistence."/persistent".users.${host.userName}.directories = [
+      { host, lib, ... }:
+      lib.optionalAttrs host.persistence.enable {
+        environment.persistence.${host.persistence.path}.users.${host.userName}.directories = [
           ".config/opencode"
           ".local/share/opencode"
         ];
@@ -16,10 +16,6 @@ in
     homeManager =
       { pkgs, ... }:
       {
-        # Enable native web search via Exa AI over MCP. Required unless the model uses an opencode/* provider.
-        # See https://opencode.ai/docs/tools#websearch
-        home.sessionVariables.OPENCODE_ENABLE_EXA = "1";
-
         programs.opencode = {
           enable = true;
           package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode;

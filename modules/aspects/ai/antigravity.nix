@@ -2,9 +2,9 @@
 {
   den.aspects.ai.provides.antigravity = {
     nixos =
-      { host, ... }:
-      {
-        environment.persistence."/persistent".users.${host.userName}.directories = [
+      { host, lib, ... }:
+      lib.optionalAttrs host.persistence.enable {
+        environment.persistence.${host.persistence.path}.users.${host.userName}.directories = [
           ".gemini"
         ];
       };
