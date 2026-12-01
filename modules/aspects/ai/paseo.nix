@@ -37,6 +37,9 @@
                 NODE_OPTIONS = "--import=${host.paseo.blorfBridge.loader}";
               };
             };
+
+            # A clean exit (e.g. a daemon restart from the app) must not leave Paseo stopped.
+            systemd.services.paseo.serviceConfig.Restart = lib.mkForce "always";
           }
           (lib.optionalAttrs host.persistence.enable {
             # Includes config, pairing identity, agent/session state, logs and worktrees.
