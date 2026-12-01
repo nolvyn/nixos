@@ -1,15 +1,7 @@
 { ... }:
 {
   den.aspects.security.provides.general = {
-    nixos = { host, pkgs, ... }: {
-      environment.persistence."/persistent".users.${host.userName}.directories = [
-        ".local/share/keyrings"
-      ];
-
-      # Keyring/Wallet Stuff
-      services.gnome.gnome-keyring.enable = true;
-      programs.seahorse.enable = true; # GUI Keyring Manager
-
+    nixos = { lib, pkgs, ... }: {
       security.sudo.enable = false;
       security.sudo-rs.enable = true;
 

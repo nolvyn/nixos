@@ -13,6 +13,7 @@
       keyboard
       rofi
       sddm
+      security.keyring
       theme
     ];
 

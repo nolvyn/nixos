@@ -19,6 +19,8 @@
       fish
       fonts
       gaming
+      ghostty
+      kitty
       localsend
       proton
       spotify
