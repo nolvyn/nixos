@@ -16,6 +16,7 @@
           settings = {
             background_opacity = "0.85";
             shell_integration = "no-rc";
+            remember_window_size = "no";
           };
           extraConfig = lib.optionalString isLinux "include colors.conf";
         };
