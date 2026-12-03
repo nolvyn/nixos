@@ -65,4 +65,6 @@ implementation or deployment automatically.
 - Set up a dedicated always-on Nix binary cache (`extra-substituters` in
   `cache.nix`) and benchmark whether `sccache` improves Rust incremental rebuilds
   over local NVMe before enabling it.
+- Vela: install headless (onboarding doc), rekey secrets for its host key,
+  close LAN SSH once Tailscale works, then measure and raise its limits.
 - Remove `ai.paseo` from worker hosts once native fleet execution replaces it.
