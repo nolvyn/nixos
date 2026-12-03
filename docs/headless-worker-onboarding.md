@@ -25,6 +25,19 @@ Disko/rollback/impermanence layout.
 6. `nixos-install --no-root-passwd --flake /mnt/home/weeb/nixos#<host>`, then
    reboot. Later updates: `nh os switch . -H <host>`.
 
+### No screen (Vela)
+
+1. Build `installer/iso.nix` (command in the file) and write it to a USB stick.
+2. On the target: Ethernet + USB stick, power on. An empty disk boots the
+   stick by itself; a disk that already has an OS needs the boot menu once
+   (screen + keyboard).
+3. Generate the host key locally, add its public key to `secrets/secrets.nix`
+   and run `agenix -r`.
+4. From the workstation: `nix run github:nix-community/nixos-anywhere --
+   --flake .#Vela --generate-hardware-config nixos-generate-config
+   modules/aspects/hosts/vela/hardware-configuration.nix --extra-files <dir
+   with etc/ssh/ssh_host_ed25519_key> root@vela-install.local`.
+
 ## 3. Join
 
 1. `sudo tailscale up`, then from the workstation: `ssh weeb@<host> hostname`.
