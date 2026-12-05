@@ -19,12 +19,13 @@ in
         programs.opencode = {
           enable = true;
           package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode;
-          enableMcpIntegration = true;
+          # enableMcpIntegration = true;
           tui.theme = "system";
 
           settings = {
             autoupdate = false;
-            mcp =
+            /*
+              mcp =
               builtins.mapAttrs
                 (_: server: {
                   type = "local";
@@ -38,6 +39,7 @@ in
                     supabase
                     ;
                 };
+            */
 
             permission = {
               edit = "allow";
