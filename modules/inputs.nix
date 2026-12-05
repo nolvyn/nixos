@@ -1,7 +1,7 @@
 { lib, ... }:
 
 let
-  version = "26.05";
+  version = "26.11";
 in
 {
   flake-file.outputs = "inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules)";
@@ -16,9 +16,8 @@ in
       # Master's module library and installer tools require matching Nixpkgs.
       inputs.nixpkgs.follows = "unstable";
     };
-    unstable.url = "https://flakehub.com/f/DeterminateSystems/nixpkgs-weekly/0.1";
-    warm.url = "github:nixos/nixpkgs/nixos-${version}";
-    stable.url = "https://flakehub.com/f/DeterminateSystems/nixpkgs-${version}-chilled/0.1";
+    unstable.url = "github:nixos/nixpkgs/nixos-unstable";
+    stable.url = "github:nixos/nixpkgs/nixos-${version}";
 
     flake-parts = {
       url = "github:hercules-ci/flake-parts";

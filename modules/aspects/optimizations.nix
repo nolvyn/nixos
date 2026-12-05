@@ -32,9 +32,7 @@
         flake = host.flakeDir;
       };
 
-      services.journald.extraConfig = ''
-        MaxRetentionSec=30day
-      '';
+      services.journald.settings.Journal.MaxRetentionSec = "30day";
 
       services.fwupd.enable = true; # Updates for certain hardware
 

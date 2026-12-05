@@ -28,8 +28,7 @@
           ".local/state/Heroic"
         ];
         environment.systemPackages = with pkgs; [
-          # warm carries the newer Electron; the Heroic version is the same.
-          warm.heroic
+          heroic
           protonplus
         ];
 

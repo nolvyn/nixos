@@ -54,9 +54,8 @@
       flake = false;
     };
     paseo.url = "github:getpaseo/paseo/1c00b365c9e0b74c1580eba33d905d693125ae21";
-    stable.url = "https://flakehub.com/f/DeterminateSystems/nixpkgs-26.05-chilled/0.1";
+    stable.url = "github:nixos/nixpkgs/nixos-26.11";
     stevenblack-hosts.url = "github:StevenBlack/hosts";
-    unstable.url = "https://flakehub.com/f/DeterminateSystems/nixpkgs-weekly/0.1";
-    warm.url = "github:nixos/nixpkgs/nixos-26.05";
+    unstable.url = "github:nixos/nixpkgs/nixos-unstable";
   };
 }

@@ -12,24 +12,8 @@ let
     };
   };
 
-  warmOverlay = final: prev: {
-    warm = import inputs.warm {
-      system = prev.stdenv.hostPlatform.system;
-      config.allowUnfree = true;
-    };
-  };
-
-  stableOverlay = final: prev: {
-    stable = import inputs.stable {
-      system = prev.stdenv.hostPlatform.system;
-      config.allowUnfree = true;
-    };
-  };
-
   sharedOverlays = [
     unstableOverlay
-    warmOverlay
-    stableOverlay
   ];
 
   version = "25.11";

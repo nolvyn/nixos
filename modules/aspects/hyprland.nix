@@ -6,10 +6,6 @@
         ".config/hypr"
       ];
 
-      # UWSM is off and the override's original rationale is unverified.
-      # Keep it until SDDM/session behavior is verified.
-      security.wrappers.Hyprland.capabilities = lib.mkForce "";
-
       programs.hyprland = {
         enable = true;
         withUWSM = false;

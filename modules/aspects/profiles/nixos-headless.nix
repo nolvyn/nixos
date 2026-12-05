@@ -15,7 +15,7 @@
       {
         users.users.${host.userName}.linger = true;
 
-        services.journald.extraConfig = "SystemMaxUse=2G";
+        services.journald.settings.Journal.SystemMaxUse = "2G";
 
         environment.systemPackages = with pkgs; [
           btop

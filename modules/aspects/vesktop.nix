@@ -11,8 +11,7 @@
       programs.vesktop = {
         enable = true;
 
-        # warm carries the newer Electron; the Vesktop version is the same.
-        package = pkgs.warm.vesktop;
+        package = pkgs.vesktop;
 
         settings = {
           appBadge = false;

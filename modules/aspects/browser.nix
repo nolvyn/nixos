@@ -250,12 +250,12 @@ in
       {
         programs.brave = {
           enable = true;
-          package = pkgs.warm.brave;
+          package = pkgs.brave;
         };
 
         programs.google-chrome = {
           enable = true;
-          package = pkgs.warm.google-chrome;
+          package = pkgs.google-chrome;
         };
 
         # The system block force-installs Darwin extensions via root-owned managed-preferences plists,
