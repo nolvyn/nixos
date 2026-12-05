@@ -46,6 +46,8 @@
                   type = "filesystem";
                   format = "ext4";
                   mountpoint = "/";
+                  # Build worker: skip access-time writes (12-03 NVMe saturation).
+                  mountOptions = [ "noatime" ];
                 };
               };
             };

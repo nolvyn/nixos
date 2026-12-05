@@ -32,8 +32,8 @@
       lightConcurrency = 8;
       mediumConcurrency = 4;
       heavyConcurrency = 2;
-      userSliceMemoryHigh = "44G";
-      userSliceMemoryMax = "48G";
+      userSliceMemoryHigh = "54G";
+      userSliceMemoryMax = "58G";
     };
   };
 
@@ -46,11 +46,30 @@
     ];
 
     nixos =
-      { config, host, lib, ... }:
+      {
+        config,
+        host,
+        lib,
+        pkgs,
+        ...
+      }:
       {
         # Remote updates from the workstation: root by key only.
         users.users.root.openssh.authorizedKeys.keys = host.ssh.authorizedKeys;
         services.openssh.settings.PermitRootLogin = lib.mkForce "prohibit-password";
+
+        # Budget NVMe under heavy build churn: weekly trim let writes fall to ~7 MiB/s at 100% busy
+        # (12-04); 3-hourly trim (at low I/O pressure, transient timer on the host) keeps the drive's free-block pool usable.
+        services.fstrim.interval = "*-*-* 00/3:15:00";
+
+        # Workers use the owner's gh sign-in for GitHub over HTTPS (no SSH key on this host).
+        programs.git = {
+          enable = true;
+          config = {
+            credential."https://github.com".helper = "!${lib.getExe pkgs.gh} auth git-credential";
+            url."https://github.com/".insteadOf = "git@github.com:";
+          };
+        };
 
         # Never saturate the home connection (owner games on it): cap Nix downloads.
         nix.settings.download-speed = 4096; # KiB/s, about 32 Mbit/s
