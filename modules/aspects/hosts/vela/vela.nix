@@ -58,9 +58,32 @@
         users.users.root.openssh.authorizedKeys.keys = host.ssh.authorizedKeys;
         services.openssh.settings.PermitRootLogin = lib.mkForce "prohibit-password";
 
-        # Budget NVMe under heavy build churn: weekly trim let writes fall to ~7 MiB/s at 100% busy
-        # (12-04); 3-hourly trim (at low I/O pressure, transient timer on the host) keeps the drive's free-block pool usable.
+        # FITRIM can stall the NVMe for minutes and cannot be interrupted.
+        # Keep the three-hour timer, but allow trim only in a quiet window.
         services.fstrim.interval = "*-*-* 00/3:15:00";
+        systemd.services.fstrim.serviceConfig.ExecCondition = pkgs.writeShellScript "vela-trim-low-pressure" ''
+          stats=/sys/block/nvme0n1/stat
+          [ -r "$stats" ] || exit 1
+          busy_ms() { ${pkgs.gawk}/bin/awk 'NF >= 10 { print $10; found=1 } END { exit !found }' "$stats"; }
+          before=$(busy_ms) || exit 1
+          ${pkgs.coreutils}/bin/sleep 5
+          after=$(busy_ms) || exit 1
+          [ "$after" -ge "$before" ] && [ "$((after - before))" -lt 3500 ] || {
+            echo "Skipping trim: NVMe busy at least 70% over 5 seconds"
+            exit 1
+          }
+          ${pkgs.gawk}/bin/awk '
+            $1 == "full" {
+              split($2, short, "=")
+              split($3, medium, "=")
+              quiet=(short[2]+0 < 3 && medium[2]+0 < 5)
+            }
+            END { exit !quiet }
+          ' /proc/pressure/io || {
+            echo "Skipping trim: full I/O pressure exceeds the trim thresholds"
+            exit 1
+          }
+        '';
 
         # Workers use the owner's gh sign-in for GitHub over HTTPS (no SSH key on this host).
         programs.git = {
