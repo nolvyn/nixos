@@ -29,4 +29,8 @@ hl.config({
     dwindle = {
         preserve_split = true,
     },
+    -- TEMPORARY (Hyprland 0.57.2 CFullscreenController::setFullscreenMode crash on XWayland unmap):
+    misc = {
+        on_focus_under_fullscreen = 0,
+    },
 })

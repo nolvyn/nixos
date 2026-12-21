@@ -23,8 +23,9 @@ hl.window_rule({ match = { class = "qbittorrent" }, workspace = "name:qbitorrent
 hl.window_rule({ match = { class = "celluloid" }, workspace = "name:anime" })
 
 -- Gaming Specific Rules
--- Force fullscreen for all games
-hl.window_rule({ match = { class = "^steam_app_[0-9]+$" }, fullscreen = true })
+-- TEMPORARY (Hyprland 0.57.2 CFullscreenController::setFullscreenMode null-deref crash on XWayland map/unmap):
+-- disabled until Hyprland is patched. Fullscreen games manually with Super+F for now.
+-- hl.window_rule({ match = { class = "^steam_app_[0-9]+$" }, fullscreen = true })
 
 -- Float launcher/cover windows and keep the game fullscreen. Explicit state overrides the generic fullscreen rule;
 -- suppress_event blocks renewed launcher fullscreen requests during startup.
@@ -116,9 +117,10 @@ local function start_fullscreen_game_guard(window)
     force_fullscreen_game(window)
 end
 
-hl.on("window.open", start_fullscreen_game_guard)
-hl.on("window.class", start_fullscreen_game_guard)
-hl.on("window.fullscreen", force_fullscreen_game)
+-- TEMPORARY (Hyprland 0.57.2 CFullscreenController::setFullscreenMode null-deref crash):
+-- hl.on("window.open", start_fullscreen_game_guard)
+-- hl.on("window.class", start_fullscreen_game_guard)
+-- hl.on("window.fullscreen", force_fullscreen_game)
 
 -- Keep regular Steam games on Steam's workspace even if the pointer is elsewhere when the window appears.
 -- Numeric AppIDs cover them all.
