@@ -8,7 +8,7 @@
       ai.chatgpt
       ai.claude
       ai.general
-      ai.grok
+      # ai.grok
       ai.muse
       ai.opencode
       ai.paseo
