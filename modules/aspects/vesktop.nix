@@ -13,6 +13,10 @@
 
         package = pkgs.vesktop;
 
+        # Vesktop and Vencord write these files at run time; merge the declared values into them.
+        mutableSettings = true;
+        vencord.mutableSettings = true;
+
         settings = {
           appBadge = false;
           arRPC = true;
