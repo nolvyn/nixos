@@ -70,12 +70,12 @@
               # Personal
               "Downloads"
               "nixos"
-              "projects"
               "school"
 
               ".config/ghostty"
               ".config/Slack"
             ]
+            ++ lib.optional (host.hostName != "WeebMachine") "projects"
             ++
               map
                 (
