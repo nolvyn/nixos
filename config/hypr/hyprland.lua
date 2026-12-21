@@ -33,4 +33,10 @@ hl.config({
     misc = {
         on_focus_under_fullscreen = 0,
     },
+    -- Prevent Hyprland 0.57+ from auto-switching 10-bit HDR monitors into HDR
+    -- mode when Wayland Chromium/Electron apps (Brave, Spotify, VS Code) go
+    -- fullscreen, which caused a 2-3s black screen and washed-out gray colors.
+    render = {
+        cm_auto_hdr = 0,
+    },
 })
