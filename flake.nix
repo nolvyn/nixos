@@ -35,6 +35,15 @@
     impermanence.url = "github:nix-community/impermanence";
     import-tree.url = "github:denful/import-tree";
     llm-agents.url = "github:numtide/llm-agents.nix";
+    llm-agents-openmausbot = {
+      url = "github:numtide/llm-agents.nix/895480bbad07199382a08d0224145b3a0a3e7e60";
+      inputs = {
+        bun2nix.follows = "llm-agents/bun2nix";
+        flake-parts.follows = "llm-agents/flake-parts";
+        nixpkgs.follows = "llm-agents/nixpkgs";
+        systems.follows = "llm-agents/systems";
+      };
+    };
     mac-app-util = {
       url = "github:mcflis/mac-app-util/d90c36aaa2b35a4fe01edb77160574d0979f74a1";
       inputs.nixpkgs.follows = "unstable";

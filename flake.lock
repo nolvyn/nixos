@@ -538,6 +538,40 @@
         "type": "github"
       }
     },
+    "llm-agents-openmausbot": {
+      "inputs": {
+        "bun2nix": [
+          "llm-agents",
+          "bun2nix"
+        ],
+        "flake-parts": [
+          "llm-agents",
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "llm-agents",
+          "nixpkgs"
+        ],
+        "systems": [
+          "llm-agents",
+          "systems"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797886886,
+        "narHash": "sha256-4KaAIbm+9Vd6yG5rgVcUGKcgA6gkLveKUPmibZ5O7po=",
+        "owner": "numtide",
+        "repo": "llm-agents.nix",
+        "rev": "895480bbad07199382a08d0224145b3a0a3e7e60",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "llm-agents.nix",
+        "rev": "895480bbad07199382a08d0224145b3a0a3e7e60",
+        "type": "github"
+      }
+    },
     "mac-app-util": {
       "inputs": {
         "cl-nix-lite": "cl-nix-lite",
@@ -894,6 +928,7 @@
         "impermanence": "impermanence",
         "import-tree": "import-tree",
         "llm-agents": "llm-agents",
+        "llm-agents-openmausbot": "llm-agents-openmausbot",
         "mac-app-util": "mac-app-util",
         "moe-gaming": "moe-gaming",
         "nix-homebrew": "nix-homebrew",

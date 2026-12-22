@@ -76,6 +76,49 @@
         };
       };
 
+      # Used only where the ai.openmausbotServer aspect is included; see docs/openmausbot-server.md.
+      openmausbotServer = {
+        user = lib.mkOption {
+          type = lib.types.str;
+          default = host.userName;
+        };
+        # Mutable state, sessions and provider sign-ins; never in Git or the store.
+        dataDir = lib.mkOption {
+          type = lib.types.str;
+          default = "/home/${host.openmausbotServer.user}/.openmausbot-server/data";
+        };
+        label = lib.mkOption {
+          type = lib.types.str;
+          default = host.hostName;
+        };
+        port = lib.mkOption {
+          type = lib.types.port;
+          default = 8799;
+        };
+        webhookPort = lib.mkOption {
+          type = lib.types.port;
+          default = host.openmausbotServer.port + 1;
+        };
+        # Keep the desktop app's SSH-install layout beside the data dir, so "Your own server" pairs with this one.
+        desktopLayout = lib.mkOption {
+          type = lib.types.bool;
+          default = true;
+        };
+        # Commands taken from the user's Home Manager profile; Claude Code has its own pin in the aspect.
+        providerCommands = lib.mkOption {
+          type = lib.types.listOf lib.types.str;
+          default = [
+            "muse"
+            "opencode"
+          ];
+        };
+        # Besides the data dir, writable under ProtectSystem=strict: the CLIs keep sign-ins in home, bots work there.
+        writablePaths = lib.mkOption {
+          type = lib.types.listOf lib.types.str;
+          default = [ "/home/${host.openmausbotServer.user}" ];
+        };
+      };
+
       paseo = {
         listenAddress = lib.mkOption {
           type = lib.types.str;
