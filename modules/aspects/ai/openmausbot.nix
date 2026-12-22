@@ -24,7 +24,8 @@
       let
         openmausbot = pkgs.stdenv.mkDerivation (finalAttrs: {
           pname = "openmausbot";
-          version = "0.1.213";
+          # Shared with the headless server (./openmausbot-server.nix).
+          inherit (import ./_openmausbot/release.nix) version;
 
           # Matches the release digest, SHA256SUMS-ubuntu-x64.txt and latest-linux.yml.
           src = pkgs.fetchurl {
