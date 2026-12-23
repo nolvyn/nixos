@@ -538,7 +538,7 @@
         "type": "github"
       }
     },
-    "llm-agents-openmausbot": {
+    "llm-agents-claude": {
       "inputs": {
         "bun2nix": [
           "llm-agents",
@@ -894,6 +894,26 @@
         "type": "github"
       }
     },
+    "openbot": {
+      "inputs": {
+        "nixpkgs": [
+          "unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798003697,
+        "narHash": "sha256-zwRKIEtMBJh8pwfnnvminCgz0uR4jD/YcBwz7S/IVSw=",
+        "owner": "openbot-hub",
+        "repo": "openbot",
+        "rev": "76f261fc0441e454d25ebefff3c4ff1a171c6b37",
+        "type": "github"
+      },
+      "original": {
+        "owner": "openbot-hub",
+        "repo": "openbot",
+        "type": "github"
+      }
+    },
     "paseo": {
       "inputs": {
         "nixpkgs": "nixpkgs_9"
@@ -928,7 +948,7 @@
         "impermanence": "impermanence",
         "import-tree": "import-tree",
         "llm-agents": "llm-agents",
-        "llm-agents-openmausbot": "llm-agents-openmausbot",
+        "llm-agents-claude": "llm-agents-claude",
         "mac-app-util": "mac-app-util",
         "moe-gaming": "moe-gaming",
         "nix-homebrew": "nix-homebrew",
@@ -937,6 +957,7 @@
           "stable"
         ],
         "openai-plugins": "openai-plugins",
+        "openbot": "openbot",
         "paseo": "paseo",
         "stable": "stable",
         "stevenblack-hosts": "stevenblack-hosts",

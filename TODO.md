@@ -14,8 +14,6 @@ implementation or deployment automatically.
 - Establish weekly storage-report history and verify the once-per-report Fish
   notification. Check printer queues and GitHub CLI/keyring state survive rollback.
 - Perform a physical print and check Quickshell in a fresh session.
-- Take Vela's OpenMausBot server over from the app's user unit
-  (`docs/openmausbot-server.md`), then check desktop pairing and an Opus 5.6 turn.
 
 ## Optional confinement
 
@@ -31,7 +29,7 @@ implementation or deployment automatically.
 
 ## Deferred choices
 
-- Drop the service-only `llm-agents-openmausbot` input once the shared
+- Drop the Linux CLI `llm-agents-claude` input once the shared
   `llm-agents` pin has Claude Code 2.1.354 or newer.
 - Cross-host folder synchronization: choose folders/tool and index persistence;
   separate identity from rebuildable indexes and encrypt any recovery credentials.

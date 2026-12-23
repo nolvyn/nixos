@@ -1,5 +1,16 @@
 { den, inputs, ... }:
 {
+  # Opus 5.6 requires Claude Code 2.1.354. Keep the other agent packages on their shared pin.
+  flake-file.inputs.llm-agents-claude = {
+    url = "github:numtide/llm-agents.nix/895480bbad07199382a08d0224145b3a0a3e7e60";
+    inputs = {
+      bun2nix.follows = "llm-agents/bun2nix";
+      flake-parts.follows = "llm-agents/flake-parts";
+      nixpkgs.follows = "llm-agents/nixpkgs";
+      systems.follows = "llm-agents/systems";
+    };
+  };
+
   den.aspects.ai.provides.claudeCli = {
     nixos =
       { host, lib, ... }:
@@ -12,10 +23,13 @@
 
     homeManager =
       { pkgs, ... }:
+      let
+        agents = if pkgs.stdenv.hostPlatform.isLinux then inputs.llm-agents-claude else inputs.llm-agents;
+      in
       {
         programs.claude-code = {
           enable = true;
-          package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
+          package = agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
           enableMcpIntegration = true;
 
           settings = {

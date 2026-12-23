@@ -14,6 +14,7 @@ in
 
   den.aspects.WeebMachine = {
     includes = with den.aspects; [
+      ai.openbot
       nixosBase
       nixosStorage
       nixosSecurity

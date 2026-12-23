@@ -11,7 +11,6 @@
       # ai.grok
       ai.muse
       ai.opencode
-      ai.openmausbot
       ai.paseo
       base
       browser

@@ -35,7 +35,7 @@
     impermanence.url = "github:nix-community/impermanence";
     import-tree.url = "github:denful/import-tree";
     llm-agents.url = "github:numtide/llm-agents.nix";
-    llm-agents-openmausbot = {
+    llm-agents-claude = {
       url = "github:numtide/llm-agents.nix/895480bbad07199382a08d0224145b3a0a3e7e60";
       inputs = {
         bun2nix.follows = "llm-agents/bun2nix";
@@ -61,6 +61,10 @@
     openai-plugins = {
       url = "github:openai/plugins";
       flake = false;
+    };
+    openbot = {
+      url = "github:openbot-hub/openbot";
+      inputs.nixpkgs.follows = "unstable";
     };
     paseo.url = "github:getpaseo/paseo/1c00b365c9e0b74c1580eba33d905d693125ae21";
     stable.url = "github:nixos/nixpkgs/nixos-26.11";

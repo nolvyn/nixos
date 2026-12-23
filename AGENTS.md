@@ -79,11 +79,6 @@ Deferred work belongs in `TODO.md`, Mac setup in `docs/astraeus-manual-setup.md`
   links, so a failed activation can be retried. Save the native cache before
   rolling back to an older generation. Other plugins install through Codex into
   the persisted `~/.codex`.
-- OpenMausBot's desktop app and headless server share
-  `modules/aspects/ai/_openmausbot/release.nix`: bump both, regenerate the
-  server's pruned lockfile and `npmDepsHash` (`docs/openmausbot-server.md`) and
-  deploy servers first. Keep the server on loopback with one listener, its
-  Claude Code pin service-only, and its data and sign-ins out of Git and the store.
 - Keep macOS `linkApps` collision checks. Keep licenses, downloads and sign-ins
   manual. Preserve app databases, profile data and native security permissions.
   Switching to `copyApps` requires a separate TCC/App Management decision.

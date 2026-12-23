@@ -40,7 +40,6 @@
   den.aspects.Vela = {
     includes = with den.aspects; [
       ai.cli
-      ai.openmausbotServer
       ai.paseo
       devWorker
       nixosHeadless
